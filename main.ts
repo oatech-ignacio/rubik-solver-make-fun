@@ -1,5 +1,5 @@
 import {readdirSync as rd,readFileSync as rf,mkdirSync as md,writeFileSync as wf} from 'node:fs';
-const BUDGET=8e5;
+const BUDGET=13e5;
 const A=Array,R=(n,f)=>A.from({length:n},(_,i)=>f(i));
 const NF=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
 const RT=[[1,0,0],[0,0,-1],[1,0,0],[1,0,0],[0,0,1],[-1,0,0]],DN=[[0,0,1],[0,-1,0],[0,-1,0],[0,0,-1],[0,-1,0],[0,-1,0]];
@@ -45,23 +45,23 @@ const flD=t=>{const eo=R(11,i=>t>>i&1);eo.push(eo.reduce((a,b)=>a^b));return {..
 const ssD=x=>{let r=494-(x/24|0),k=4,f=0;const pr=unp(x%24,4),ep=A(12).fill(-1);for(let i=11;i>=0;i--)if(k&&r>=BIN[i][k]){r-=BIN[i][k];ep[i]=8+pr[--k]}return {...ID,ep:ep.map(v=>v<0?f++:v)}};
 const cpD=x=>({...ID,cp:unp(x,8)}),e8D=x=>({...ID,ep:[...unp(x,8),8,9,10,11]});
 const G1=[0,1,2,9,10,11,4,13,7,16];
-const mk=(N,D,C,ms,Ty=Int32Array)=>{const t=new Ty(N*ms.length);for(let i=0;i<N;i++){const c=D(i);ms.forEach((m,k)=>t[i*ms.length+k]=C(mul(c,MV[m])))}return t};
+const mk=(N,D,C,ms,Ty=Uint16Array)=>{const t=new Ty(N*ms.length);for(let i=0;i<N;i++){const c=D(i);ms.forEach((m,k)=>t[i*ms.length+k]=C(mul(c,MV[m])))}return t};
 const A18=R(18,i=>i);
 const TW=mk(2187,twD,twC,A18),FL=mk(2048,flD,flC,A18),SS=mk(11880,ssD,ssC,A18),CP=mk(40320,cpD,cpC,A18),E8=mk(40320,e8D,e8C,G1);
-const SL=new Int32Array(495*18);for(let x=0;x<495;x++)for(let m=0;m<18;m++)SL[x*18+m]=SS[x*24*18+m]/24|0;
-const TWC=new Int32Array(2187*16);for(let t=0;t<2187;t++){const c=twD(t);for(let s=0;s<16;s++)TWC[t*16+s]=twC(T(SY[s],c))}
+const SL=new Uint16Array(495*18);for(let x=0;x<495;x++)for(let m=0;m<18;m++)SL[x*18+m]=SS[x*24*18+m]/24|0;
+const TWC=new Uint16Array(2187*16);for(let t=0;t<2187;t++){const c=twD(t);for(let s=0;s<16;s++)TWC[t*16+s]=twC(T(SY[s],c))}
 const FEI={};FE.forEach((t,i)=>t.forEach((f,k)=>FEI[f]=[i,k]));
 const EM=SY.map(Y=>{const pi=[],ki=[],pj=[],bj=[];for(let i=0;i<12;i++){[pi[i],ki[i]]=FEI[Y.fp[FE[i][0]]];const a=Y.cm(EC[i][0]),b=Y.cm(EC[i][1]);let j=EC.indexOf(a+b);bj[i]=j<0?1:0;pj[i]=j<0?EC.indexOf(b+a):j}return {pi,ki,pj,bj}});
 const econj=(c,s)=>{const {pi,ki,pj,bj}=EM[s],ep=[],eo=[];for(let i=0;i<12;i++){ep[pi[i]]=pj[c.ep[i]];eo[pi[i]]=c.eo[i]^ki[i]^bj[c.ep[i]]}return {ep,eo}};
 function symClasses(N,D,C,conj){const cl=new Int32Array(N).fill(-1),rep=[],st=[];for(let r=0;r<N;r++)if(cl[r]<0){const k=rep.length;rep.push(r);let b=0;const c=D(r);for(let s=0;s<16;s++){const r2=C(conj(c,s));if(r2==r)b|=1<<s;if(cl[r2]<0)cl[r2]=k<<4|SINV[s]}st.push(b)}return [cl,rep,st]}
 const [CLS,FREP,FST]=symClasses(2048*495,r=>({...ssD((r%495)*24),eo:flD(r/495|0).eo}),c=>flC(c)*495+slC(c.ep),econj);
 const [CCL,CREP,CST]=symClasses(40320,cpD,cpC,(c,s)=>T(SY[s],c));
-function symBFS(NC,rep,st,mv,maxd,fill){const N=NC*2187,P=new Uint8Array(N).fill(255),M=new Int32Array(NC*18);
+function symBFS(NC,rep,st,mv,maxd,fill){const N=NC*2187,P=new Uint8Array(N+3&~3).fill(255),W=new Int32Array(P.buffer),M=new Int32Array(NC*18);
 for(let k=0;k<NC;k++)for(let m=0;m<18;m++)M[k*18+m]=mv(rep[k],m);
 let cnt=0;const set=(c,t,v)=>{const b=st[c];if(b==1){const j=c*2187+t;if(P[j]==255){P[j]=v;cnt++}return}for(let s=0;s<16;s++)if(b>>s&1){const j=c*2187+TWC[t*16+s];if(P[j]==255){P[j]=v;cnt++}}};
 set(0,0,0);
-for(let d=0;d<maxd&&cnt<N;d++)for(let c=0;c<NC;c++)for(let t=0;t<2187;t++)if(P[c*2187+t]==d)for(let m=0;m<18;m++){const x=M[c*18+m],c2=x>>4,t2=TWC[TW[t*18+m]*16+(x&15)];if(P[c2*2187+t2]==255)set(c2,t2,d+1)}
-if(cnt<N)for(let i=0;i<N;i++)if(P[i]==255)P[i]=fill;return P}
+for(let d=0;d<maxd&&cnt<N;d++){const dd=d*0x1010101;for(let w=0;w<W.length;w++){const x=W[w]^dd;if(((x-0x1010101)&~x&0x80808080)==0)continue;for(let i=w*4;i<w*4+4;i++)if(P[i]==d){const c=i/2187|0,t=i-c*2187;for(let m=0;m<18;m++){const x=M[c*18+m],c2=x>>4,t2=TWC[TW[t*18+m]*16+(x&15)];if(P[c2*2187+t2]==255)set(c2,t2,d+1)}}}}
+if(cnt<N)for(let w=0;w<W.length;w++)if(W[w]==-1)W[w]=fill*0x1010101;else if((W[w]&0x80808080)!=0)for(let i=w*4;i<w*4+4;i++)if(P[i]==255)P[i]=fill;return P}
 const PT=symBFS(FREP.length,FREP,FST,(r,m)=>CLS[FL[(r/495|0)*18+m]*495+SL[(r%495)*18+m]],9,10);
 const CT=symBFS(CREP.length,CREP,CST,(r,m)=>CCL[CP[r*18+m]],99,0);
 function bfs(N,nm,next){const d=new Int8Array(N).fill(-1);d[0]=0;let cnt=1;for(let dep=0;cnt<N;dep++)for(let i=0;i<N;i++)if(d[i]==dep)for(let m=0;m<nm;m++){const j=next(i,m);if(d[j]<0){d[j]=dep+1;cnt++}}return d}
@@ -95,9 +95,10 @@ const t=TW[tw*18+m],l=FL[fl*18+m],s=SS[ss*18+m],sl=s/24|0;
 if(TS[t*495+sl]>=g||FS[l*495+sl]>=g)continue;
 const cc=CP[cp*18+m];if(lim<12){const y=CCL[cc];if(CT[(y>>4)*2187+TWC[t*16+(y&15)]]>=lim)continue}
 const h=H(l,sl,t);if(h>=g||(!h&&g>1))continue;
-let bad=0;for(let k=0;k<2;k++){const M2=k?MR2:MR1,mm=M2[m],q=ob+k*3,t2=TW[OS[q]*18+mm],l2=FL[OS[q+1]*18+mm],s2=SL[OS[q+2]*18+mm];
-if(lim<=12&&(TS[t2*495+s2]>=lim||FS[l2*495+s2]>=lim||H(l2,s2,t2)>=lim)){bad=1;break}OS[nb+k*3]=t2;OS[nb+k*3+1]=l2;OS[nb+k*3+2]=s2}
-if(bad)continue;
+const mr=MR1[m],ms=MR2[m],q=ob,t1=TW[OS[q]*18+mr],l1=FL[OS[q+1]*18+mr],s1=SL[OS[q+2]*18+mr],t2=TW[OS[q+3]*18+ms],l2=FL[OS[q+4]*18+ms],s2=SL[OS[q+5]*18+ms];
+if(lim<=12&&(TS[t1*495+s1]>=lim||FS[l1*495+s1]>=lim||TS[t2*495+s2]>=lim||FS[l2*495+s2]>=lim||H(l1,s1,t1)>=lim||H(l2,s2,t2)>=lim))continue;
+OS[nb]=t1;OS[nb+1]=l1;OS[nb+2]=s1;OS[nb+3]=t2;OS[nb+4]=l2;OS[nb+5]=s2;
+
 mv[d]=m;if(g==1){if(!ISG1[m])leaf(d+1,f,cc,s%24)}else p1(t,l,s,cc,g-1,f,d+1);if(stop)return}}
 for(let p=0;p<best&&!stop;p++)for(V of views){if(stop||p>=best)break;
 const h=H(V.fl,V.ss/24|0,V.tw);
